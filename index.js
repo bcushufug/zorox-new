@@ -1,27 +1,31 @@
 const axios = require('axios');
 
 module.exports = async (req, res) => {
-  const targetUrl = "https://ev-fast-mpd.starzplayarabia.com" + req.url;
+    // JioTV සැබෑ URL එක සකස් කිරීම
+    const targetUrl = "https://jiotvmblive.cdn.jio.com" + req.url;
 
-  const headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
-    "Origin": "https://starzplayarabia.com",
-    "Referer": "https://starzplayarabia.com/",
-    "X-Forwarded-For": "5.42.206.146
+    try {
+        const response = await axios.get(targetUrl, {
+            headers: {
+                "User-Agent": "plaYtv/7.1.3 (Linux;Android 13) ygx/824.1 ExoPlayerLib/824.0",
+                "Origin": "https://jiotv.com/",
+                "Referer": "https://jiotv.com/",
+                "Cookie": "hdnea=st=1774886946~exp=1774973346~acl=/*~hmac=016f183b76a779ab06875f8e1adcdb3e7bbe59a21ea1bb5e795867ce26e35390",
+                "Accept": "*/*"
+            },
+            responseType: 'arraybuffer'
+        });
 
-" // UAE IP
-  };
+        // CORS Headers (ප්ලේයර් එකේ Error එක නැති කරන්න)
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "*");
+        
+        const contentType = response.headers["content-type"];
+        if (contentType) res.setHeader("Content-Type", contentType);
 
-  try {
-    const response = await axios.get(targetUrl, {
-      headers: headers,
-      responseType: 'arraybuffer'
-    });
-
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Content-Type", response.headers["content-type"]);
-    res.status(response.status).send(response.data);
-  } catch (error) {
-    res.status(500).send("Proxy Error: " + error.message);
-  }
+        res.status(response.status).send(response.data);
+    } catch (error) {
+        res.status(error.response ? error.response.status : 500).send(error.message);
+    }
 };
